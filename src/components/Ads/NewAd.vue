@@ -1,0 +1,113 @@
+<template>
+  <v-container>
+    <v-layout row>
+      <v-flex xs12 sm6 offset-sm3>
+        <h1 class="text--secondary mb-3 mt-3">Создать объявление</h1>
+        
+        <v-form v-model="valid" ref="form" lazy-validation>
+          <v-text-field
+            name="title"
+            label="Название"
+            type="text"
+            v-model="title"
+            :rules="[v => !!v || 'Название обязательно']"
+          ></v-text-field>
+          
+          <v-textarea
+            name="description"
+            label="Описание"
+            type="text"
+            v-model="description"
+            :rules="[v => !!v || 'Описание обязательно']"
+            class="mb-3"
+          ></v-textarea>
+        </v-form>
+
+        <v-layout row>
+          <v-flex xs12>
+            <v-btn class="mt-3" color="warning" @click="triggerUpload">
+              Загрузить фото
+              <v-icon right dark>mdi-cloud-upload</v-icon>
+            </v-btn>
+            <input
+              ref="fileInput"
+              type="file"
+              style="display:none;"
+              accept="image/*"
+              @change="onFileChange"
+            >
+          </v-flex>
+        </v-layout>
+
+        <v-layout row>
+          <v-flex xs12>
+            <img :src="imageSrc" height="150" class="mt-3" v-if="imageSrc">
+          </v-flex>
+        </v-layout>
+
+        <v-layout row>
+          <v-flex xs12>
+            <v-switch
+              v-model="promo"
+              label="Показать в карусели?"
+            ></v-switch>
+          </v-flex>
+        </v-layout>
+
+        <v-layout row>
+          <v-flex xs12>
+            <v-spacer></v-spacer>
+            <v-btn
+              color="success"
+              @click="createAd"
+              :disabled="!valid || !image"
+            >
+              Создать объявление
+            </v-btn>
+          </v-flex>
+        </v-layout>
+      </v-flex>
+    </v-layout>
+  </v-container>
+</template>
+
+<script>
+export default {
+  data() {
+    return {
+      valid: false,
+      title: "",
+      description: "",
+      promo: false,
+      image: null,
+      imageSrc: ""
+    }
+  },
+  methods: {
+    triggerUpload() {
+      this.$refs.fileInput.click()
+    },
+    onFileChange(event) {
+      const file = event.target.files[0]
+      const reader = new FileReader()
+      reader.onload = e => {
+        this.imageSrc = reader.result
+      }
+      reader.readAsDataURL(file)
+      this.image = file
+    },
+    createAd() {
+      if (this.$refs.form.validate() && this.image) {
+        const ad = {
+          title: this.title,
+          desc: this.description,
+          promo: this.promo,
+          src: "https://cdn.vuetifyjs.com/images/cards/cooking.png"
+        }
+        this.$store.dispatch("createAd", ad)
+        this.$router.push("/list")
+      }
+    }
+  }
+}
+</script>
